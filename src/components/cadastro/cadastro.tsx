@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import "./cadastro.css";
 
 function Cadastro() {
+   const navigate = useNavigate();
    const [nome, setNome] = useState('');
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');
@@ -33,6 +35,11 @@ function Cadastro() {
         setNome('');
         setEmail('');
         setPassword('');
+        
+        // Redirecionar para login após 2 segundos
+        setTimeout(() => {
+            navigate('/login');
+        }, 2000);
     } catch (err: any) {
         if (err.response && err.response.data) {
             const errorMessage = err.response.data.message;
@@ -98,6 +105,13 @@ return (
                     Cadastrar
                 </button>
             </form>
+
+            <div className="cadastro-footer">
+                <p className="cadastro-footer-text">Já tem uma conta?</p>
+                <Link to="/login" className="login-link">
+                    Fazer Login
+                </Link>
+            </div>
 
             {message && <div className="message success">{message}</div>}
             {error && <div className="message error">{error}</div>}
