@@ -43,11 +43,15 @@ function EntryList({ entries, loading, onUpdate, onDelete }: EntryListProps) {
     setEditData(null);
   };
 
+  // Função melhorada para formatar data no padrão brasileiro
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
+    if (!dateString) return '';
+    
+    // Pegar apenas a parte da data (YYYY-MM-DD), ignorando hora/timezone
+    const datePart = dateString.split('T')[0];
+    const [year, month, day] = datePart.split('-');
+    
+    // Retornar no formato DD/MM/YYYY
     return `${day}/${month}/${year}`;
   };
 
@@ -140,4 +144,3 @@ function EntryList({ entries, loading, onUpdate, onDelete }: EntryListProps) {
 }
 
 export default EntryList;
-

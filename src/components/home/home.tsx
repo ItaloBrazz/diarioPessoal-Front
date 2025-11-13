@@ -50,37 +50,59 @@ function Home() {
   };
 
   const normalizeDate = (dateString: string | Date): string => {
-    // Normalizar a data para formato YYYY-MM-DD
     let date: Date;
     
     if (typeof dateString === 'string') {
-      // Se já estiver no formato YYYY-MM-DD, usar diretamente
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
         return dateString;
       }
-      // Caso contrário, criar Date e normalizar
       date = new Date(dateString);
     } else {
       date = dateString;
     }
     
-    // Usar UTC para evitar problemas de timezone
     const year = date.getUTCFullYear();
     const month = String(date.getUTCMonth() + 1).padStart(2, '0');
     const day = String(date.getUTCDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
 
+  // Nova função para formatar data no padrão brasileiro
+  const formatDateBR = (dateString: string): string => {
+    if (!dateString) return '';
+    
+    // Se já estiver no formato DD/MM/YYYY, retornar direto
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateString)) {
+      return dateString;
+    }
+    
+    // Converter de YYYY-MM-DD para DD/MM/YYYY
+    const [year, month, day] = dateString.split('T')[0].split('-');
+    return `${day}/${month}/${year}`;
+  };
+
+  // Nova função para converter data BR para ISO
+  const convertBRtoISO = (dateBR: string): string => {
+    if (!dateBR) return '';
+    
+    // Se já estiver no formato YYYY-MM-DD, retornar direto
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateBR)) {
+      return dateBR;
+    }
+    
+    // Converter de DD/MM/YYYY para YYYY-MM-DD
+    const [day, month, year] = dateBR.split('/');
+    return `${year}-${month}-${day}`;
+  };
+
   const fetchEntries = async () => {
     try {
       setLoading(true);
-      // Buscar todas as anotações primeiro, depois filtrar por data se necessário
       const response = await axios.get(
         'http://localhost:3000/entry',
         getAuthHeaders()
       );
       
-      // Filtrar por data no frontend se necessário
       let filteredEntries: Entry[] = response.data || [];
       
       if (selectedDate && response.data && response.data.length > 0) {
@@ -110,17 +132,14 @@ function Home() {
       
       const newEntry: Entry = response.data;
       
-      // Normalizar datas para comparação
       const normalizedEntryDate = normalizeDate(newEntry.data);
       const normalizedSelectedDate = normalizeDate(selectedDate);
       
-      // Se a data corresponder, adicionar imediatamente à lista
       if (normalizedEntryDate === normalizedSelectedDate) {
         setEntries(prevEntries => [newEntry, ...prevEntries]);
       }
       
       setShowForm(false);
-      // Também buscar novamente para garantir sincronização
       await fetchEntries();
     } catch (error: any) {
       console.error('Erro ao criar anotação:', error);
@@ -236,6 +255,7 @@ function Home() {
             loading={loading}
             onUpdate={handleUpdateEntry}
             onDelete={handleDeleteEntry}
+            formatDateBR={formatDateBR}
           />
         </div>
       </div>
