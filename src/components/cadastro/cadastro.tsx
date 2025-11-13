@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTheme } from "../../contexts/ThemeContext";
 import axios from "axios";
 import "./cadastro.css";
 
 function Cadastro() {
    const navigate = useNavigate();
+   const { theme, toggleTheme } = useTheme();
    const [nome, setNome] = useState('');
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');
@@ -56,9 +58,13 @@ function Cadastro() {
 
 return (
     <div className="cadastro-container">
+        <button onClick={toggleTheme} className="theme-toggle-login">
+            {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
         <div className="cadastro-card">
+            <div className="cadastro-header-icon">📔</div>
             <h2 className="cadastro-title">Criar Conta</h2>
-            <p className="cadastro-subtitle">Preencha os dados para se cadastrar</p>
+            <p className="cadastro-subtitle">Junte-se ao seu Diário Pessoal e comece a registrar seus pensamentos, memórias e experiências de forma privada e segura.</p>
             
             <form onSubmit={handleSubmit} className="cadastro-form">
                 <div className="form-group">

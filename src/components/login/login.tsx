@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTheme } from "../../contexts/ThemeContext";
 import axios from "axios";
 import "./login.css";
 
 function Login() {
    const navigate = useNavigate();
+   const { theme, toggleTheme } = useTheme();
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');
    const [message, setMessage] = useState('');
@@ -51,9 +53,13 @@ function Login() {
 
 return (
     <div className="login-container">
+        <button onClick={toggleTheme} className="theme-toggle-login">
+            {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
         <div className="login-card">
-            <h2 className="login-title">Entrar</h2>
-            <p className="login-subtitle">Digite suas credenciais para acessar</p>
+            <div className="login-header-icon">📔</div>
+            <h2 className="login-title">Meu Diário Pessoal</h2>
+            <p className="login-subtitle">Entre para acessar suas anotações pessoais</p>
             
             <form onSubmit={handleSubmit} className="login-form">
                 <div className="form-group">

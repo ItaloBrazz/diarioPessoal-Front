@@ -49,14 +49,50 @@ function Home() {
     };
   };
 
+  const normalizeDate = (dateString: string | Date): string => {
+    // Normalizar a data para formato YYYY-MM-DD
+    let date: Date;
+    
+    if (typeof dateString === 'string') {
+      // Se já estiver no formato YYYY-MM-DD, usar diretamente
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        return dateString;
+      }
+      // Caso contrário, criar Date e normalizar
+      date = new Date(dateString);
+    } else {
+      date = dateString;
+    }
+    
+    // Usar UTC para evitar problemas de timezone
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const fetchEntries = async () => {
     try {
       setLoading(true);
+      // Buscar todas as anotações primeiro, depois filtrar por data se necessário
       const response = await axios.get(
-        `http://localhost:3000/entry?data=${selectedDate}`,
+        'http://localhost:3000/entry',
         getAuthHeaders()
       );
-      setEntries(response.data);
+      
+      // Filtrar por data no frontend se necessário
+      let filteredEntries: Entry[] = response.data || [];
+      
+      if (selectedDate && response.data && response.data.length > 0) {
+        const normalizedSelectedDate = normalizeDate(selectedDate);
+        filteredEntries = response.data.filter((entry: Entry) => {
+          if (!entry.data) return false;
+          const normalizedEntryDate = normalizeDate(entry.data);
+          return normalizedEntryDate === normalizedSelectedDate;
+        });
+      }
+      
+      setEntries(filteredEntries);
     } catch (error) {
       console.error('Erro ao buscar anotações:', error);
     } finally {
@@ -66,16 +102,48 @@ function Home() {
 
   const handleCreateEntry = async (entryData: { conteudo: string; data: string; marcacoes: string[] }) => {
     try {
-      await axios.post(
+      const response = await axios.post(
         'http://localhost:3000/entry',
         entryData,
         getAuthHeaders()
       );
+      
+      const newEntry: Entry = response.data;
+      
+      // Normalizar datas para comparação
+      const normalizedEntryDate = normalizeDate(newEntry.data);
+      const normalizedSelectedDate = normalizeDate(selectedDate);
+      
+      // Se a data corresponder, adicionar imediatamente à lista
+      if (normalizedEntryDate === normalizedSelectedDate) {
+        setEntries(prevEntries => [newEntry, ...prevEntries]);
+      }
+      
       setShowForm(false);
-      fetchEntries();
-    } catch (error) {
+      // Também buscar novamente para garantir sincronização
+      await fetchEntries();
+    } catch (error: any) {
       console.error('Erro ao criar anotação:', error);
-      alert('Erro ao criar anotação');
+      let errorMessage = 'Erro ao criar anotação';
+      
+      if (error.response) {
+        if (error.response.data?.message) {
+          const message = error.response.data.message;
+          errorMessage = Array.isArray(message) ? message.join(', ') : message;
+        } else if (error.response.data?.error) {
+          errorMessage = error.response.data.error;
+        } else if (error.response.status === 401) {
+          errorMessage = 'Sessão expirada. Por favor, faça login novamente.';
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('user');
+          navigate('/login');
+          return;
+        }
+      } else if (error.request) {
+        errorMessage = 'Não foi possível conectar ao servidor. Verifique se o backend está rodando.';
+      }
+      
+      alert(errorMessage);
     }
   };
 
