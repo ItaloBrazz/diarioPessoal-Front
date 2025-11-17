@@ -206,7 +206,7 @@ function Home() {
     <div className="home-container">
       <div className="home-header">
         <div className="home-header-content">
-          <h1 className="home-title">Meu Diário Pessoal</h1>
+          <h1 className="home-title">Diário Pessoal</h1>
           <div className="header-actions">
             <button onClick={toggleTheme} className="theme-toggle">
               {theme === 'dark' ? '☀️' : '🌙'}
